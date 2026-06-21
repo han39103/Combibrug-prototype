@@ -149,6 +149,7 @@ def build_project_list(projects_df: pd.DataFrame, working_days: list[dict]) -> l
                 monthly_occurrences += 1
         if demand == 0:
             continue
+        is_small = 1 if duration <= 1.5 else 0
 
         projects.append({
             "name":     p_name,
@@ -157,6 +158,7 @@ def build_project_list(projects_df: pd.DataFrame, working_days: list[dict]) -> l
             "duration": duration,
             "occurs":   occurs_on,
             "monthly_occurrences": monthly_occurrences,
+            "is_small": is_small,
         })
 
     return projects
@@ -277,6 +279,12 @@ def solve(
             for w_idx, w in enumerate(workers):
                 if w["is_permanent"] == 1:
                     model.Add(X[w_idx, p_idx] == 0)
+
+    for w in workers:
+    if w["is_permanent"] == 1:
+        for p in projects:
+            if p["is_small"] == 1:
+                model.Add(x[w["id"], p["id"]] == 0)
 
 # Soft Constraint A: Project Demand Coverage
 #
