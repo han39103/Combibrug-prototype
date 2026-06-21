@@ -1,25 +1,3 @@
-"""
-Workforce Assignment CP Solver
-================================
-Implements the CSOP model from the thesis using OR-Tools CP-SAT.
-
-Designed to run both as a standalone CLI script and as a module imported
-by a Streamlit app (app.py).
-
-Input files (defaults):
-  - Staff_data_availability.xlsx   (no is_stagiaire column required)
-  - structured_projects.xlsx
-
-CLI usage:
-  pip install ortools pandas openpyxl
-  python workforce_cp_solver.py
-  python workforce_cp_solver.py --staff my_staff.xlsx --projects my_projects.xlsx
-  python workforce_cp_solver.py --no-interactive        # test mode
-
-Streamlit usage:
-  See app.py — call run_pipeline() with file-like objects and month params.
-"""
-
 import argparse
 import ast
 import io
@@ -300,10 +278,12 @@ def solve(
                 if w["is_permanent"] == 1:
                     model.Add(X[w_idx, p_idx] == 0)
 
-    # ------------------------------------------------------------------
-    # Hard Constraint A: Project Demand
-    # Σ_w X[w,p] = Demand_p   ∀ p
-    # ------------------------------------------------------------------
+# Soft Constraint A: Project Demand Coverage
+#
+# Assigned staff + shortage = demand
+#
+# Shortages are allowed but heavily penalized
+# in the objective function.
     shortage = {}
 
     for p_idx, p in enumerate(projects):
