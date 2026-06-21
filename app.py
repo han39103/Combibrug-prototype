@@ -120,7 +120,6 @@ if run_btn:
         )
 
     buf.seek(0)
-    buf.seek(0)
     st.download_button(
         label    = "⬇  Download results as Excel",
         data     = buf,
